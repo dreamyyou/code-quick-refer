@@ -1,7 +1,6 @@
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
-import { spawn } from 'child_process';
 import { generateReferencesCommand, copyLineNumberCommand } from './references';
 import { formatHtmlCommand } from './htmlFormatter';
 import { initializeFavorites } from './folderFavorites';
@@ -11,18 +10,17 @@ function showHelloWorldMessage() {
   vscode.window.showInformationMessage('Hello World from code-quick-refer!');
 }
 
-function handleOpenError(error: Error) {
-  vscode.window.showErrorMessage(`打开文件失败: ${error.message}`);
-}
-
-function openWithSystemCommand(uri: vscode.Uri) {
+async function openWithSystemCommand(uri: vscode.Uri) {
   if (!uri) {
     vscode.window.showErrorMessage('未选择文件');
     return;
   }
-  const filePath = uri.fsPath;
-  const child = spawn('open', [filePath]);
-  child.on('error', handleOpenError);
+  try {
+    await vscode.env.openExternal(uri);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    vscode.window.showErrorMessage(`打开文件失败: ${message}`);
+  }
 }
 
 // This method is called when your extension is activated
