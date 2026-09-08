@@ -15,6 +15,12 @@ Generate “AI-friendly” code references from your current selection and copy 
 
 After running, references are copied to clipboard.
 
+The editor context menu and command palette also provide:
+
+- `复制绝对路径对象引用`: copy `{absolutePath}:{lineOrRange} {objectNameOrLinkLabel}`.
+- `复制行号`: copy `{relativePath}:{lineOrRange}`.
+- `复制绝对路径行号`: copy `{absolutePath}:{lineOrRange}`.
+
 ### Open with System Default
 
 Right-click a file in Explorer → `Open with System Default`
@@ -37,7 +43,7 @@ Right-click a folder in Explorer → `Add to Activity Bar`
 
 - `{relative/path/to/file}`: workspace-relative path
 - `{lineOrRange}`: 1-based line number, or `start-end` for multi-line selection
-- `{functionOrObjectName}`: only generated for `Python (.py)`, `TypeScript/JavaScript (.ts/.tsx/.js/.jsx)`, `HTML (.html/.htm)`; omitted when not available
+- `{functionOrObjectName}`: generated for `Python (.py)`, `TypeScript/JavaScript (.ts/.tsx/.js/.jsx)`, `HTML (.html/.htm)`, or Markdown link labels; omitted when not available
 
 ### Examples
 
@@ -71,6 +77,13 @@ templates/index.html:1 div
 ### HTML
 
 - Best-effort: returns the nearest preceding opening tag name at cursor (e.g. `div`, `button`).
+
+### Markdown
+
+- Both reference commands extract labels from `[label](destination)` links on the current line or the lines covered by the selection.
+- List numbers, task checkboxes, surrounding priorities and descriptions are excluded. Labels are deduplicated in source order and separated by commas.
+- For example, `3. [ ] **P1** [Monitoring plan](./monitor.md)` produces `tasks.md:3 Monitoring plan`.
+- Without a matching link, only the path and line range are copied. Images are excluded.
 
 ## Install & Test
 

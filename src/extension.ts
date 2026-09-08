@@ -1,7 +1,12 @@
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
-import { generateReferencesCommand, copyLineNumberCommand } from './references';
+import {
+  generateReferencesCommand,
+  generateAbsoluteReferencesCommand,
+  copyLineNumberCommand,
+  copyAbsoluteLineNumberCommand,
+} from './references';
 import { formatHtmlCommand } from './htmlFormatter';
 import { initializeFavorites } from './folderFavorites';
 import { initializeStatusBarFavorites } from './statusBarFavorites';
@@ -42,6 +47,14 @@ export function activate(context: vscode.ExtensionContext) {
     'code-quick-refer.copyLineNumber',
     copyLineNumberCommand,
   );
+  const generateAbsoluteReferencesDisposable = vscode.commands.registerCommand(
+    'code-quick-refer.generateAbsoluteReferences',
+    generateAbsoluteReferencesCommand,
+  );
+  const copyAbsoluteLineNumberDisposable = vscode.commands.registerCommand(
+    'code-quick-refer.copyAbsoluteLineNumber',
+    copyAbsoluteLineNumberCommand,
+  );
   const formatHtmlDisposable = vscode.commands.registerCommand('code-quick-refer.formatHtml', formatHtmlCommand);
   const openWithSystemDisposable = vscode.commands.registerCommand(
     'code-quick-refer.openWithSystem',
@@ -51,6 +64,8 @@ export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(disposable);
   context.subscriptions.push(generateReferencesDisposable);
   context.subscriptions.push(copyLineNumberDisposable);
+  context.subscriptions.push(generateAbsoluteReferencesDisposable);
+  context.subscriptions.push(copyAbsoluteLineNumberDisposable);
   context.subscriptions.push(formatHtmlDisposable);
   context.subscriptions.push(openWithSystemDisposable);
 

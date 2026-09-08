@@ -3,7 +3,7 @@
   "displayName": "code-quick-refer",
   "description": "copy a reference of code quickly.",
   "publisher": "wikichen",
-  "version": "0.0.25",
+  "version": "0.0.26",
   "repository": {
     "type": "git",
     "url": "https://github.com/dreamyyou/code-quick-refer.git"
@@ -91,6 +91,14 @@
         "title": "复制行号"
       },
       {
+        "command": "code-quick-refer.generateAbsoluteReferences",
+        "title": "复制绝对路径对象引用"
+      },
+      {
+        "command": "code-quick-refer.copyAbsoluteLineNumber",
+        "title": "复制绝对路径行号"
+      },
+      {
         "command": "code-quick-refer.formatHtml",
         "title": "HTML 格式化"
       },
@@ -128,9 +136,19 @@
           "group": "navigation@10"
         },
         {
+          "command": "code-quick-refer.generateAbsoluteReferences",
+          "when": "editorTextFocus",
+          "group": "navigation@10.1"
+        },
+        {
           "command": "code-quick-refer.copyLineNumber",
           "when": "editorTextFocus",
           "group": "navigation@11"
+        },
+        {
+          "command": "code-quick-refer.copyAbsoluteLineNumber",
+          "when": "editorTextFocus",
+          "group": "navigation@11.1"
         },
         {
           "command": "code-quick-refer.formatHtml",

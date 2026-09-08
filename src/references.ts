@@ -23,13 +23,21 @@ type TsTraversalState = {
 let currentTsTraversalState: TsTraversalState | null = null;
 
 export async function generateReferencesCommand() {
+  await copyReferences(false);
+}
+
+export async function generateAbsoluteReferencesCommand() {
+  await copyReferences(true);
+}
+
+async function copyReferences(absolutePath: boolean) {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
     vscode.window.showInformationMessage('No active editor.');
     return;
   }
 
-  const referencesText = buildReferencesText(editor);
+  const referencesText = buildReferencesText(editor, absolutePath);
   if (!referencesText) {
     vscode.window.showInformationMessage('No references generated.');
     return;
@@ -40,6 +48,14 @@ export async function generateReferencesCommand() {
 }
 
 export async function copyLineNumberCommand() {
+  await copyLineNumber(false);
+}
+
+export async function copyAbsoluteLineNumberCommand() {
+  await copyLineNumber(true);
+}
+
+async function copyLineNumber(absolutePath: boolean) {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
     vscode.window.showInformationMessage('No active editor.');
@@ -48,7 +64,7 @@ export async function copyLineNumberCommand() {
 
   const document = editor.document;
   const selection = editor.selection;
-  const relativePath = vscode.workspace.asRelativePath(document.uri, false);
+  const relativePath = getReferencePath(document, absolutePath);
   const { startLine, endLine } = getSelectionLineRange(selection);
   const lineText = startLine === endLine ? `${startLine + 1}` : `${startLine + 1}-${endLine + 1}`;
   const result = `${relativePath}:${lineText}`;
@@ -57,11 +73,15 @@ export async function copyLineNumberCommand() {
   vscode.window.showInformationMessage('Line number copied to clipboard.');
 }
 
-function buildReferencesText(editor: vscode.TextEditor): string | null {
+function getReferencePath(document: vscode.TextDocument, absolutePath: boolean): string {
+  return absolutePath ? document.uri.fsPath : vscode.workspace.asRelativePath(document.uri, false);
+}
+
+function buildReferencesText(editor: vscode.TextEditor, absolutePath: boolean): string | null {
   const document = editor.document;
   const selection = editor.selection;
 
-  const relativePath = vscode.workspace.asRelativePath(document.uri, false);
+  const relativePath = getReferencePath(document, absolutePath);
   const { startLine, endLine } = getSelectionLineRange(selection);
   const selectionText = selection.isEmpty ? '' : document.getText(selection);
   const lineText = startLine === endLine ? `${startLine + 1}` : `${startLine + 1}-${endLine + 1}`;
@@ -93,6 +113,11 @@ function buildReferencesText(editor: vscode.TextEditor): string | null {
     );
   } else if (extension === '.html' || extension === '.htm') {
     addHtmlEntries(entries, relativePath, lineText, fullText, normalizedSelectionStart);
+  } else if (document.languageId === 'markdown' || extension === '.md' || extension === '.markdown') {
+    const selectedLines = document.getText(
+      new vscode.Range(startLine, 0, endLine, document.lineAt(endLine).text.length),
+    );
+    addMarkdownEntries(entries, relativePath, lineText, selectedLines);
   }
 
   if (entries.length === 0) {
@@ -104,6 +129,17 @@ function buildReferencesText(editor: vscode.TextEditor): string | null {
   }
 
   return formatEntries(entries);
+}
+
+function addMarkdownEntries(entries: ReferenceEntry[], relativePath: string, lineText: string, selectedLines: string) {
+  // Skip images and escaped opening brackets; allow escaped characters in link labels and destinations.
+  const linkPattern = /(?<![!\\])\[((?:\\.|[^\]\\\r\n])+)\]\((?:\\.|[^)\\\r\n])*\)/g;
+  for (const match of selectedLines.matchAll(linkPattern)) {
+    const label = match[1].replace(/\\([!"#$%&'()*+,\-./:;<=>?@[\]\\^_`{|}~])/g, '$1').trim();
+    if (label) {
+      entries.push({ relativePath, lineText, label });
+    }
+  }
 }
 
 function formatEntries(entries: ReferenceEntry[]): string {
