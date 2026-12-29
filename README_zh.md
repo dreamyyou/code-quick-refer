@@ -136,3 +136,7 @@ pnpm run check-types
 pnpm run compile
 pnpm run test
 ```
+
+## 许可证
+
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE)

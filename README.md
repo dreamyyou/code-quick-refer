@@ -157,3 +157,7 @@ None.
 
 - Name detection is heuristic (especially for Python and HTML); when in doubt it still returns `{path}:{lineOrRange}`.
 - Only the active editor selection is used.
+
+## License
+
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE)
