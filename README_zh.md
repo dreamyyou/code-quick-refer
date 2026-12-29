@@ -139,4 +139,4 @@ pnpm run test
 
 ## 许可证
 
-[MIT + NO CLAUDE (MITNC-1.0)](LICENSE)
+[MIT + No Capture (MITNC-1.1)](LICENSE)
